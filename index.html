@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CSS + JS Showcase</title>
+  <style>
+    /* ----- custom properties (CSS variables) ----- */
+    :root {
+      --primary: #6c5ce7;
+      --secondary: #00b894;
+      --accent: #fdcb6e;
+      --dark: #2d3436;
+      --light: #f8f9fa;
+      --bg: #dfe6e9;
+      --card-bg: #ffffff;
+      --text: #2d3436;
+      --shadow: 0 8px 32px rgba(0,0,0,0.12);
+      --radius: 20px;
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body.dark {
+      --bg: #1e272e;
+      --card-bg: #2d3436;
+      --text: #dfe6e9;
+      --shadow: 0 8px 32px rgba(0,0,0,0.6);
+    }
+    body.dark .container {
+      background: rgba(30, 39, 46, 0.85);
+      backdrop-filter: blur(12px);
+    }
+    body.dark .card {
+      background: #3d4a52;
+      color: #ecf0f1;
+    }
+    body.dark .card p { color: #b0bec5; }
+    body.dark .quote {
+      background: #3d4a52;
+      color: #ecf0f1;
+    }
+    body.dark .quote p { color: #dfe6e9; }
+    body.dark .bar { background: #4a5a63; }
+    body.dark .nav a { color: #dfe6e9; }
+    body.dark .hero-content p { color: #b0bec5; }
+    body.dark .btn-secondary {
+      border-color: #dfe6e9;
+      color: #dfe6e9;
+    }
+    body.dark .btn-secondary:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+    body.dark .todo-item {
+      background: #3d4a52;
+      border-color: #5a6a73;
+    }
+    body.dark .todo-item button {
+      color: #dfe6e9;
+    }
+    body.dark .todo-item button:hover {
+      background: #e74c3c;
+      color: white;
+    }
+
+    /* ----- reset & base ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1.5rem;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .container {
+      max-width: 1000px;
+      width: 100%;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      box-shadow: var(--shadow), 0 0 0 1px rgba(255,255,255,0.3);
+      transition: var(--transition);
+    }
+    .container:hover {
+      box-shadow: 0 20px 48px rgba(0,0,0,0.18);
+    }
+
+    /* ----- header ----- */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 2rem;
+      border-bottom: 2px solid rgba(108,92,231,0.15);
+      padding-bottom: 1rem;
+    }
+    .logo {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+    .nav {
+      display: flex;
+      gap: 1.8rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav a {
+      text-decoration: none;
+      color: var(--dark);
+      font-weight: 500;
+      position: relative;
+      transition: var(--transition);
+    }
+    .nav a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: var(--transition);
+      border-radius: 4px;
+    }
+    .nav a:hover::after {
+      width: 100%;
+    }
+
+    .toggle-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 26px;
+      background: #ccc;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: background var(--transition);
+      flex-shrink: 0;
+    }
+    .switch.active {
+      background: var(--primary);
+    }
+    .switch .slider {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      transition: transform var(--transition);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .switch.active .slider {
+      transform: translateX(22px);
+    }
+
+    /* ----- hero ----- */
+    .hero {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      align-items: center;
+      margin-bottom: 3rem;
+    }
+    .hero-content {
+      flex: 1 1 300px;
+    }
+    .hero-content h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+    .hero-content h1 span {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-content p {
+      font-size: 1.1rem;
+      color: #555;
+      max-width: 450px;
+      margin-bottom: 1.5rem;
+      transition: color var(--transition);
+    }
+    .hero-image {
+      flex: 1 1 200px;
+      display: flex;
+      justify-content: center;
+    }
+    .hero-image img {
+      width: 100%;
+      max-width: 280px;
+      border-radius: 50%;
+      box-shadow: 0 20px 40px -8px rgba(108,92,231,0.3);
+      border: 6px solid white;
+      transition: var(--transition);
+      animation: float 6s ease-in-out infinite;
+    }
+    .hero-image img:hover {
+      transform: scale(1.02) rotate(-2deg);
+      box-shadow: 0 28px 56px -10px rgba(108,92,231,0.5);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    /* ----- buttons ----- */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .btn {
+      padding: 0.7rem 2rem;
+      border: none;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      display: inline-block;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #a29bfe);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(108,92,231,0.4);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--dark);
+      border: 2px solid var(--primary);
+    }
+    .btn-secondary:hover {
+      background: var(--primary);
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(108,92,231,0.25);
+    }
+
+    .counter-box {
+      margin-top: 1rem;
+      padding: 0.5rem 1.2rem;
+      background: rgba(108,92,231,0.1);
+      border-radius: 40px;
+      display: inline-block;
+      font-weight: 600;
+      border: 1px solid rgba(108,92,231,0.2);
+    }
+    .counter-box span {
+      color: var(--primary);
+      font-size: 1.4rem;
+      margin: 0 0.2rem;
+    }
+
+    /* ----- clock (new) ----- */
+    .clock {
+      font-size: 1.8rem;
+      font-weight: 700;
+      font-family: 'Courier New', monospace;
+      color: var(--primary);
+      background: rgba(108,92,231,0.08);
+      padding: 0.2rem 1.2rem;
+      border-radius: 40px;
+      border: 1px solid rgba(108,92,231,0.15);
+      display: inline-block;
+      margin-top: 0.5rem;
+    }
+
+    /* ----- cards grid ----- */
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.8rem;
+      margin: 2.5rem 0;
+    }
+    .card {
+      flex: 1 1 200px;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1.8rem 1.5rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+      transition: var(--transition);
+      border-top: 6px solid var(--primary);
+      text-align: center;
+      color: var(--text);
+    }
+    .card:nth-child(2) { border-top-color: var(--secondary); }
+    .card:nth-child(3) { border-top-color: var(--accent); }
+    .card:hover {
+      transform: translateY(-10px) scale(1.01);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    }
+    .card .icon {
+      font-size: 2.8rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+    .card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 0.4rem;
+      color: var(--text);
+    }
+    .card p {
+      color: #666;
+      font-size: 0.95rem;
+      transition: color var(--transition);
+    }
+
+    /* ----- skills (bars) ----- */
+    .skills {
+      margin: 2rem 0;
+    }
+    .skill-item {
+      margin-bottom: 1.2rem;
+    }
+    .skill-item label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .skill-item label .pct {
+      min-width: 3.5rem;
+      text-align: right;
+      display: inline-block;
+    }
+    .bar {
+      width: 100%;
+      height: 10px;
+      background: #e0e0e0;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 20px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      width: 0%;
+      transition: width 1.8s ease;
+    }
+
+    /* ----- new: interactive tools section (todo, colour, type) ----- */
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin: 2.5rem 0;
+    }
+    .tool-box {
+      flex: 1 1 280px;
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+      transition: var(--transition);
+    }
+    .tool-box h3 {
+      margin-bottom: 0.8rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* todo */
+    .todo-input-group {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .todo-input-group input {
+      flex: 1;
+      padding: 0.5rem 1rem;
+      border: 2px solid #ddd;
+      border-radius: 30px;
+      font-size: 1rem;
+      background: var(--card-bg);
+      color: var(--text);
+      transition: border var(--transition);
+    }
+    .todo-input-group input:focus {
+      border-color: var(--primary);
+      outline: none;
+    }
+    .todo-list {
+      list-style: none;
+      padding: 0;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .todo-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0.8rem;
+      margin-bottom: 0.4rem;
+      background: rgba(108,92,231,0.06);
+      border-radius: 30px;
+      border: 1px solid rgba(108,92,231,0.08);
+      transition: var(--transition);
+    }
+    .todo-item:hover {
+      background: rgba(108,92,231,0.12);
+    }
+    .todo-item span {
+      word-break: break-word;
+    }
+    .todo-item button {
+      background: transparent;
+      border: none;
+      color: #e74c3c;
+      font-weight: 700;
+      font-size: 1.2rem;
+      cursor: pointer;
+      padding: 0 0.5rem;
+      transition: var(--transition);
+      border-radius: 50%;
+      line-height: 1;
+    }
+    .todo-item button:hover {
+      background: #e74c3c;
+      color: white;
+      transform: scale(1.1);
+    }
+
+    /* colour changer */
+    .color-preview {
+      width: 100%;
+      height: 100px;
+      border-radius: 12px;
+      background: #6c5ce7;
+      margin: 0.5rem 0;
+      transition: background 0.3s;
+      border: 2px dashed rgba(0,0,0,0.1);
+    }
+    .color-hex {
+      font-family: monospace;
+      font-weight: 600;
+    }
+
+    /* typing effect */
+    .type-area {
+      background: rgba(0,0,0,0.03);
+      padding: 0.8rem 1rem;
+      border-radius: 12px;
+      font-family: 'Courier New', monospace;
+      min-height: 80px;
+      border-left: 4px solid var(--primary);
+      margin: 0.5rem 0;
+    }
+    .type-area .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.2em;
+      background: var(--primary);
+      animation: blink 0.8s infinite;
+      vertical-align: text-bottom;
+      margin-left: 2px;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* character counter */
+    .char-counter {
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      color: #888;
+    }
+
+    /* ----- quote ----- */
+    .quote {
+      background: var(--card-bg);
+      padding: 2rem 2.5rem;
+      border-radius: var(--radius);
+      position: relative;
+      margin: 2.5rem 0;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.04);
+      transition: background var(--transition), color var(--transition);
+    }
+    .quote::before {
+      content: '\201C';
+      font-size: 4rem;
+      color: var(--primary);
+      position: absolute;
+      top: -0.5rem;
+      left: 1rem;
+      opacity: 0.2;
+      font-family: serif;
+    }
+    .quote p {
+      font-size: 1.2rem;
+      font-style: italic;
+      color: var(--text);
+      transition: color var(--transition);
+    }
+    .quote cite {
+      display: block;
+      margin-top: 0.8rem;
+      font-style: normal;
+      font-weight: 600;
+      color: var(--primary);
+      text-align: right;
+    }
+
+    /* ----- footer ----- */
+    .footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 3px solid transparent;
+      border-image: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent));
+      border-image-slice: 1;
+      text-align: center;
+      color: #555;
+      font-size: 0.9rem;
+      transition: color var(--transition);
+    }
+    .footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* responsive */
+    @media (max-width: 700px) {
+      .container { padding: 1.5rem; }
+      .header { flex-direction: column; align-items: stretch; gap: 1rem; }
+      .nav { justify-content: center; }
+      .hero-content h1 { font-size: 2.2rem; }
+      .hero-image img { max-width: 200px; }
+      .cards { flex-direction: column; }
+      .tools { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container" id="app">
+
+  <!-- header -->
+  <header class="header">
+    <div class="logo">✦ CSS+JS</div>
+    <nav class="nav">
+      <a href="#">Home</a>
+      <a href="#">Work</a>
+      <a href="#">About</a>
+      <div class="toggle-wrapper">
+        <span>🌙</span>
+        <div class="switch" id="darkToggle">
+          <div class="slider"></div>
+        </div>
+        <span>☀️</span>
+      </div>
+    </nav>
+  </header>
+
+  <!-- hero -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Interactive <span>CSS + JS</span></h1>
+      <p>Dark mode, counter, loading skills, <strong>clock, todo, colour picker, typing effect</strong> &amp; more.</p>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="clickBtn">Get started</button>
+        <button class="btn btn-secondary" id="resetBtn">Reset counter</button>
+      </div>
+      <div class="counter-box">
+        🖱️ Clicks: <span id="clickCounter">0</span>
+      </div>
+      <div class="clock" id="clockDisplay">--:--:--</div>
+    </div>
+    <div class="hero-image">
+      <img src="https://via.placeholder.com/400x400/6c5ce7/ffffff?text=JS" alt="JavaScript" />
+    </div>
+  </section>
+
+  <!-- cards -->
+  <section class="cards">
+    <div class="card">
+      <span class="icon">🎨</span>
+      <h3>Design</h3>
+      <p>Bold colours, smooth transitions, and modern aesthetics.</p>
+    </div>
+    <div class="card">
+      <span class="icon">⚡</span>
+      <h3>Performance</h3>
+      <p>Lightweight, pure CSS &amp; vanilla JS — no libraries.</p>
+    </div>
+    <div class="card">
+      <span class="icon">📱</span>
+      <h3>Responsive</h3>
+      <p>Works flawlessly on any screen size.</p>
+    </div>
+  </section>
+
+  <!-- skills -->
+  <section class="skills">
+    <h2 style="margin-bottom: 1.2rem; color: var(--text);">Skill levels <span style="font-size:0.8rem; font-weight:400; opacity:0.7;">(loading…)</span></h2>
+    <div class="skill-item">
+      <label>HTML <span class="pct" data-target="90">0%</span></label>
+      <div class="bar"><div class="bar-fill" data-width="90"></div></div>
+    </div>
+    <div class="skill-item">
+      <label>CSS <span class="pct" data-target="85">0%</span></label>
+      <div class="bar"><div class="bar-fill" data-width="85"></div></div>
+    </div>
+    <div class="skill-item">
+      <label>JavaScript <span class="pct" data-target="70">0%</span></label>
+      <div class="bar"><div class="bar-fill" data-width="70"></div></div>
+    </div>
+  </section>
+
+  <!-- ========== NEW: INTERACTIVE TOOLS ========== -->
+  <section class="tools">
+    <!-- todo list -->
+    <div class="tool-box">
+      <h3>📋 To-Do</h3>
+      <div class="todo-input-group">
+        <input type="text" id="todoInput" placeholder="Add a task…" />
+        <button class="btn btn-primary" id="addTodoBtn" style="padding:0.5rem 1.2rem;">Add</button>
+      </div>
+      <ul class="todo-list" id="todoList">
+        <li class="todo-item"><span>Learn JavaScript</span><button class="del-todo">✕</button></li>
+        <li class="todo-item"><span>Build a project</span><button class="del-todo">✕</button></li>
+      </ul>
+    </div>
+
+    <!-- random colour generator -->
+    <div class="tool-box">
+      <h3>🎨 Random Colour</h3>
+      <div class="color-preview" id="colorPreview" style="background:#6c5ce7;"></div>
+      <p><span class="color-hex" id="colorHex">#6c5ce7</span></p>
+      <button class="btn btn-secondary" id="randomColorBtn" style="width:100%;">Generate</button>
+    </div>
+
+    <!-- typing effect & char counter -->
+    <div class="tool-box">
+      <h3>⌨️ Typewriter</h3>
+      <div class="type-area" id="typeArea">
+        <span id="typeText"></span><span class="cursor"></span>
+      </div>
+      <input type="text" id="typeInput" placeholder="Type something…" style="width:100%; padding:0.5rem 1rem; border:2px solid #ddd; border-radius:30px; font-size:1rem; background:var(--card-bg); color:var(--text);" />
+      <div class="char-counter">Characters: <span id="charCount">0</span></div>
+    </div>
+  </section>
+
+  <!-- quote -->
+  <blockquote class="quote">
+    <p>“JavaScript brings the page to life. With a few lines, you can respond to clicks, toggle themes, and animate anything.”</p>
+    <cite>— Every developer ever</cite>
+  </blockquote>
+
+  <!-- footer -->
+  <footer class="footer">
+    &copy; 2026 · Built with <span style="color: #e74c3c;">❤</span> and a single <code style="background: #eee; padding:0.1rem 0.6rem; border-radius:12px;">.html</code> file
+    <br />
+    <a href="#">GitHub</a> · <a href="#">Twitter</a> · <a href="#">Dribbble</a>
+  </footer>
+
+</div>
+
+<!-- ======================== JAVASCRIPT (MORE JS) ======================== -->
+<script>
+  (function() {
+    'use strict';
+
+    // ---- existing DOM refs ----
+    const body = document.body;
+    const darkToggle = document.getElementById('darkToggle');
+    const clickBtn = document.getElementById('clickBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const counterSpan = document.getElementById('clickCounter');
+    const barFills = document.querySelectorAll('.bar-fill');
+    const pctSpans = document.querySelectorAll('.pct');
+
+    // ---- state ----
+    let clickCount = 0;
+
+    // ---- dark mode ----
+    darkToggle.addEventListener('click', function() {
+      this.classList.toggle('active');
+      body.classList.toggle('dark');
+      animateAll(); // re-run skill loading
+    });
+
+    // ---- counter ----
+    function updateCounter() {
+      counterSpan.textContent = clickCount;
+    }
+    clickBtn.addEventListener('click', function() {
+      clickCount++;
+      updateCounter();
+      counterSpan.style.transform = 'scale(1.4)';
+      setTimeout(() => counterSpan.style.transform = 'scale(1)', 150);
+    });
+    resetBtn.addEventListener('click', function() {
+      clickCount = 0;
+      updateCounter();
+      counterSpan.style.transform = 'scale(1.4)';
+      setTimeout(() => counterSpan.style.transform = 'scale(1)', 150);
+    });
+
+    // ---- skill bars + percentage loading ----
+    function animatePercentage(el, target, duration) {
+      const startTime = performance.now();
+      function update(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(eased * target);
+        el.textContent = current + '%';
+        if (progress < 1) requestAnimationFrame(update);
+        else el.textContent = target + '%';
+      }
+      requestAnimationFrame(update);
+    }
+
+    function animateAll() {
+      barFills.forEach(f => f.style.width = '0%');
+      pctSpans.forEach(s => s.textContent = '0%');
+      const items = [];
+      barFills.forEach((fill, idx) => {
+        const target = parseInt(fill.getAttribute('data-width'), 10);
+        items.push({ fill, pct: pctSpans[idx], target });
+      });
+      items.forEach((item, idx) => {
+        setTimeout(() => {
+          item.fill.style.width = item.target + '%';
+          animatePercentage(item.pct, item.target, 1800);
+        }, 300 + idx * 250);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      updateCounter();
+      animateAll();
+      initClock();
+      initTodo();
+      initColor();
+      initTypewriter();
+    });
+
+    // ========== NEW JS FEATURES ==========
+
+    // ----- 1. LIVE CLOCK -----
+    function initClock() {
+      const clockEl = document.getElementById('clockDisplay');
+      function updateClock() {
+        const now = new Date();
+        const h = String(now.getHours()).padStart(2, '0');
+        const m = String(now.getMinutes()).padStart(2, '0');
+        const s = String(now.getSeconds()).padStart(2, '0');
+        clockEl.textContent = h + ':' + m + ':' + s;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+    }
+
+    // ----- 2. TO-DO LIST -----
+    function initTodo() {
+      const todoInput = document.getElementById('todoInput');
+      const addBtn = document.getElementById('addTodoBtn');
+      const todoList = document.getElementById('todoList');
+
+      function addTodo(text) {
+        if (!text.trim()) return;
+        const li = document.createElement('li');
+        li.className = 'todo-item';
+        const span = document.createElement('span');
+        span.textContent = text.trim();
+        const delBtn = document.createElement('button');
+        delBtn.className = 'del-todo';
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', function() {
+          li.remove();
+        });
+        li.appendChild(span);
+        li.appendChild(delBtn);
+        todoList.appendChild(li);
+        todoInput.value = '';
+        todoInput.focus();
+      }
+
+      addBtn.addEventListener('click', function() {
+        addTodo(todoInput.value);
+      });
+      todoInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') addTodo(todoInput.value);
+      });
+
+      // attach delete to existing items (from initial HTML)
+      document.querySelectorAll('.todo-item .del-todo').forEach(btn => {
+        btn.addEventListener('click', function() {
+          this.parentElement.remove();
+        });
+      });
+    }
+
+    // ----- 3. RANDOM COLOUR GENERATOR -----
+    function initColor() {
+      const preview = document.getElementById('colorPreview');
+      const hexSpan = document.getElementById('colorHex');
+      const btn = document.getElementById('randomColorBtn');
+
+      function randomHex() {
+        return '#' + Math.floor(Math.random() * 16777215).toString(16).padStart(6, '0');
+      }
+
+      btn.addEventListener('click', function() {
+        const color = randomHex();
+        preview.style.background = color;
+        hexSpan.textContent = color;
+      });
+    }
+
+    // ----- 4. TYPEWRITER EFFECT + CHARACTER COUNTER -----
+    function initTypewriter() {
+      const input = document.getElementById('typeInput');
+      const display = document.getElementById('typeText');
+      const charCount = document.getElementById('charCount');
+      let timeout = null;
+
+      // character counter
+      input.addEventListener('input', function() {
+        const len = this.value.length;
+        charCount.textContent = len;
+        // typewriter effect: show typed text with a delay
+        clearTimeout(timeout);
+        timeout = setTimeout(() => {
+          display.textContent = this.value || ' ';
+        }, 300);
+      });
+
+      // initial: show placeholder message
+      display.textContent = 'Type something…';
+    }
+
+  })();
+</script>
+
+</body>
+</html>
